@@ -77,7 +77,7 @@ That dump is your only way back if a write goes wrong.
 
 ## Contributing error definitions
 
-Kohada is **not open source**, but the error-code database ([`src/core/error_codes.h`](src/core/error_codes.h)) **is** published here so the community can improve it. If you've decoded a syscon error the tool doesn't recognise, or have better repair context for an existing one, contributions to that file are welcome via pull request.
+Kohada is **not open source (yet, code needs a major cleanup)**, but the error-code database ([`src/core/error_codes.h`](src/core/error_codes.h)) **is** published here so the community can improve it. If you've decoded a syscon error the tool doesn't recognise, or have better repair context for an existing one, contributions to that file are welcome via pull request.
 
 This is the only source file in the repository, the rest of the application is closed source.
 
