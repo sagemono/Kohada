@@ -30,20 +30,27 @@ Talks to Mullion and Sherwood syscon controllers over UART
 - **EEPROM dump** - self sizing dump of the full syscon NVS (20 KB / 32 KB auto detected) plus the secondary 0x48xxx pages, saved to a single self describing container file.
 - **Console identity restore guard** - before a restore, Kohada reads the QA token + platform ID + manufacturing strings from the live console and compares them to the backup, so you can't accidentally flash one console's EEPROM onto another.
 - **EEPROM hex editor** with named region map and automatic checksum fix-up.
-- **Fan curve editor** - drag to edit fan curves per thermal zone, with factory presets.
-- **Voltage tuner** - Cell/RSX VID editor with a safety-gated range.
+- **Fan curve editor** - drag to edit fan curves per thermal zone, with byte-exact factory presets for every documented board and a live preview before you commit.
+- **Voltage tuner** - Cell/RSX VID editor whose ceiling is derived from the console's silicon process node (90/65 nm vs 45/40 nm), identified from its platform ID.
 - **CELL / XDR overclocking** - clock generator configuration.
-- **XDR memory timing override** - full 46-entry MIC descriptor editor.
-- **Config ring editor** - Cell BE config-ring patch sources + scatter table.
-- **NVS tweak panel** - typed editors for the documented syscon NVS fields.
+- **XDR memory timing override** - full 46-entry MIC descriptor editor. (Mullion only)
+- **Config ring editor** - Cell BE config-ring patch sources + scatter table. (Mullion only)
+- **NVS tweak panel** - typed editors for the documented syscon NVS fields. (Mullion only)
 - **Error-log decoder** - reads and decodes the syscon error log against a community maintained code database.
 
 ## Platform support
 
 | Family | Status |
-|--------|--------|
+|--------|--------|-
 | **Mullion** (CXR713 / CXR714 early fat consoles) | Primary target. Well supported. |
-| **Sherwood** (late fat / slim / super slim) | **Very limited.** Some features may not work or may be **broken entirely.** Treat Sherwood support as experimental. |
+| **Sherwood** (late fat / slim / super slim) | **Supported, with gaps.** Authentication, dumping, error log, fan tables, voltage and clocks work and are verified against known-good factory data. The three editors that depend on decompiled Mullion firmware are disabled - see below. |
+
+Sherwood runs a different microcontroller that has not been reverse engineered. Anything derived from decompiled Mullion firmware therefore has no known
+meaning on Sherwood, and **XDR Timing**, **Config Ring** and **Tweaks** are disabled there rather than left pointing at arbitrary NVS bytes. Everything else is driven by documented offsets and works on both families.
+
+> [!IMPORTANT]
+> Sherwood dumps taken with a release **before 0.3.0** are misaligned - a
+> parsing bug dropped 15 bytes out of every 64-byte chunk. They cannot be repaired after the fact. Re-dump before restoring or writing anything.
 
 ## Download & run
 
@@ -57,9 +64,30 @@ host binaries). Windows and Linux (x64) builds are provided.
 
 ### Linux (x64)
 
-1. The same premise applies as the Windows build. Extract the archive to a dedicated folder, then make the binary executable: `chmod +x kohada`.
-2. Run it: `./kohada`.
-3. **Serial access:** to talk to the syscon over USB you need read/write on the serial device (e.g. `/dev/ttyUSB0`). Add yourself to the `dialout` group once: `sudo usermod -aG dialout $USER`, then log out and back in.
+Two formats are provided. Both bundle Qt and OpenSSL, so nothing needs installing and nothing needs to be on `LD_LIBRARY_PATH`.
+
+**AppImage** - single file, no extraction:
+
+```sh
+chmod +x Kohada-*-x86_64.AppImage
+./Kohada-*-x86_64.AppImage
+```
+
+**Tarball** - extract to a dedicated folder and keep it intact; the binary needs the `lib/` directory beside it and will not run from inside an archive viewer:
+
+```sh
+tar -xzf kohada-*-linux-x86_64.tar.gz
+cd kohada-*-linux-x86_64
+./bin/kohada
+```
+
+**Serial access:** to talk to the syscon over USB you need read/write on the serial device (e.g. `/dev/ttyUSB0`). Add yourself to the `dialout` group once:
+
+```sh
+sudo usermod -aG dialout $USER
+```
+
+then log out and back in. If your distribution does not use the `dialout` group, the tarball includes `70-kohada-serial.rules` as a udev alternative.
 
 ## Safety: dump first, always
 
@@ -74,6 +102,10 @@ That dump is your only way back if a write goes wrong.
 > Note: **Full Restore rewrites main NVS only.** The secondary 0x48xxx pages
 > (including the QA token) are archived in your backup for reference but are
 > **not** written back during a restore.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing error definitions
 
