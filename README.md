@@ -41,7 +41,7 @@ Talks to Mullion and Sherwood syscon controllers over UART
 ## Platform support
 
 | Family | Status |
-|--------|--------|-
+|--------|--------|
 | **Mullion** (CXR713 / CXR714 early fat consoles) | Primary target. Well supported. |
 | **Sherwood** (late fat / slim / super slim) | **Supported, with gaps.** Authentication, dumping, error log, fan tables, voltage and clocks work and are verified against known-good factory data. The three editors that depend on decompiled Mullion firmware are disabled - see below. |
 
