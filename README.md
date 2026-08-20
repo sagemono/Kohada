@@ -103,10 +103,6 @@ That dump is your only way back if a write goes wrong.
 > (including the QA token) are archived in your backup for reference but are
 > **not** written back during a restore.
 
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md).
-
 ## Contributing error definitions
 
 Kohada is **not open source (yet, code needs a major cleanup)**, but the error-code database ([`src/core/error_codes.h`](src/core/error_codes.h)) **is** published here so the community can improve it. If you've decoded a syscon error the tool doesn't recognise, or have better repair context for an existing one, contributions to that file are welcome via pull request.
