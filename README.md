@@ -1,3 +1,5 @@
+# This will no longer be maintained. The source code for this project has been lost.
+
 <div align="center">
 
 <img src="icons/onigiri.svg" width="96" alt="Kohada logo">
